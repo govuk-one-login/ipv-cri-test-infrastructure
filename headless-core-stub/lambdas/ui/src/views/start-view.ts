@@ -10,7 +10,7 @@ export type StartFormValues = {
 
 export type FieldErrors = Partial<Record<keyof StartFormValues | "form", string>>;
 
-const FIELD_IDS: Record<string, string> = {
+export const START_FIELD_IDS: Record<string, string> = {
     clientId: "client_id",
     authoriseBaseUrl: "authorise_base_url",
 };
@@ -21,7 +21,7 @@ const CLIENT_ID_OPTIONS = [
     { value: "ipv-core-stub-aws-build_3rdparty", text: "IPV CORE STUB (THIRD PARTY PROD)" },
 ];
 
-const clientIdItems = (selectedClientId: string) =>
+export const clientIdItems = (selectedClientId: string) =>
     CLIENT_ID_OPTIONS.map((option) => ({ ...option, selected: option.value === selectedClientId }));
 
 const namePart = (type: string): string =>
@@ -37,5 +37,5 @@ export const startModel = ({ values, errors = {} }: { values: StartFormValues; e
     values,
     clientIdItems: clientIdItems(values.clientId),
     name,
-    ...errorModel(errors, FIELD_IDS),
+    ...errorModel(errors, START_FIELD_IDS),
 });

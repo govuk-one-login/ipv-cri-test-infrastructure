@@ -16,6 +16,8 @@ import labelTemplate from "govuk-frontend/dist/govuk/components/label/template.n
 import attributesMacro from "govuk-frontend/dist/govuk/macros/attributes.njk"; // everything uses this
 import selectTemplate from "govuk-frontend/dist/govuk/components/select/template.njk";
 import selectMacro from "govuk-frontend/dist/govuk/components/select/macro.njk";
+import textareaMacro from "govuk-frontend/dist/govuk/components/textarea/macro.njk";
+import textareaTemplate from "govuk-frontend/dist/govuk/components/textarea/template.njk";
 
 export const govukTemplates: Record<string, string> = {
     "components/button/macro.njk": buttonMacro,
@@ -34,5 +36,7 @@ export const govukTemplates: Record<string, string> = {
     "components/label/template.njk": labelTemplate,
     "components/select/macro.njk": selectMacro,
     "components/select/template.njk": selectTemplate,
+    "components/textarea/macro.njk": textareaMacro,
+    "components/textarea/template.njk": textareaTemplate,
     "macros/attributes.njk": attributesMacro,
 };

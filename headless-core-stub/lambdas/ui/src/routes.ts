@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { startController, assetsController } from "./controllers";
-import { FAVICON_PATH, START_PATH, STYLESHEET_PATH, UI_ROOT } from "./paths";
+import { assetsController, overridesController, startController } from "./controllers";
+import { FAVICON_PATH, OVERRIDES_PATH, START_PATH, STYLESHEET_PATH, UI_ROOT } from "./paths";
 
 export const routes = (): Router => {
     const router = Router();
@@ -10,6 +10,9 @@ export const routes = (): Router => {
 
     router.get(UI_ROOT, startController.get);
     router.post(START_PATH, startController.post);
+
+    router.get(OVERRIDES_PATH, overridesController.get);
+    router.post(OVERRIDES_PATH, overridesController.post);
 
     return router;
 };

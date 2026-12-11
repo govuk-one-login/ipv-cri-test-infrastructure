@@ -14,6 +14,10 @@
     <p class="govuk-body">
         Generate an encrypted JWT that can be used to start a session in a CRI.
     </p>
+    <p class="govuk-body">
+        To use a different user or context, <a href="{{ basePath }}{{ overridesPath }}" class="govuk-link">start a
+        journey with overrides</a>.
+    </p>
 
     <form method="post" action="{{ basePath }}{{ startPath }}" novalidate>
         {{ govukSelect({
@@ -31,7 +35,7 @@
 
         <h2 class="govuk-heading-m">Name</h2>
         <p class="govuk-body">
-            The name in <code>shared_claims</code>.
+            The name in <code>shared_claims</code>. <a href="{{ basePath }}{{ overridesPath }}" class="govuk-link">Change</a>.
         </p>
 
         {{ govukInput({
@@ -60,6 +64,9 @@
             errorMessage: errors.authoriseBaseUrl
         }) }}
 
-        {{ govukButton({ text: "Start journey" }) }}
+        {{ govukButton({
+            text: "Start journey",
+            attributes: { "data-submitting-text": "Starting…" }
+        }) }}
     </form>
 {% endblock %}

@@ -1,0 +1,82 @@
+{% extends "layout.njk" %}
+
+{% from "components/button/macro.njk" import govukButton %}
+{% from "components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "components/input/macro.njk" import govukInput %}
+{% from "components/textarea/macro.njk" import govukTextarea %}
+
+{% block content %}
+    <a href="{{ basePath }}{{ uiRoot }}" class="govuk-back-link">Back</a>
+
+    {% if errorList | length %}
+        {{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}
+    {% endif %}
+
+    <h1 class="govuk-heading-l">{{ title }}</h1>
+    <p class="govuk-body">
+        Generate an encrypted JWT with your own <code>shared_claims</code> and <code>context</code>.
+    </p>
+
+    <form method="post" action="{{ basePath }}{{ overridesPath }}" novalidate>
+        {{ govukInput({
+            id: "client_id",
+            name: "client_id",
+            spellcheck: false,
+            label: { text: "OAuth client ID" },
+            hint: {
+                text: "Must have required parameters in SSM. Uses `ipv-core-stub-aws-headless` signing key if no specific key is deployed."
+            },
+            value: values.clientId,
+            errorMessage: errors.clientId
+        }) }}
+
+        <h2 class="govuk-heading-m">Overrides</h2>
+
+        {{ govukTextarea({
+            id: "shared_claims",
+            name: "shared_claims",
+            rows: 20,
+            spellcheck: false,
+            label: { text: "Shared claims (JSON)" },
+            hint: { text: "The user the CRI will see." },
+            value: values.sharedClaims,
+            errorMessage: errors.sharedClaims
+        }) }}
+
+        {{ govukInput({
+            id: "context",
+            name: "context",
+            spellcheck: false,
+            classes: "govuk-!-width-one-half",
+            label: { text: "Context (optional)" },
+            hint: { html: 'e.g. <code>check_details</code>.' },
+            value: values.context,
+            errorMessage: errors.context
+        }) }}
+
+        <h2 class="govuk-heading-m">Destination</h2>
+
+        {{ govukInput({
+            id: "authorise_base_url",
+            name: "authorise_base_url",
+            spellcheck: false,
+            label: { text: "CRI front URL" },
+            hint: { html: 'Where your browser is going next. Change this to a localhost address (e.g. <code>http://localhost:9999</code>) to start the journey against a front end running on your computer.' },
+            value: values.authoriseBaseUrl,
+            errorMessage: errors.authoriseBaseUrl
+        }) }}
+
+        <div class="govuk-button-group">
+            {{ govukButton({
+                text: "Start journey",
+                attributes: { "data-submitting-text": "Starting…" }
+            }) }}
+
+            {{ govukButton({
+                text: "Reset",
+                href: basePath + overridesPath,
+                classes: "govuk-button--secondary"
+            }) }}
+        </div>
+    </form>
+{% endblock %}
