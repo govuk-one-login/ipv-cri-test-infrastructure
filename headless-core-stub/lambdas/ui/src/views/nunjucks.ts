@@ -1,9 +1,10 @@
 import type { Express } from "express";
 import { Environment, type ILoader, Loader, type LoaderSource } from "nunjucks";
 import path from "node:path";
-import { FAVICON_PATH, START_PATH, STYLESHEET_PATH, UI_ROOT } from "../paths";
+import { FAVICON_PATH, OVERRIDES_PATH, START_PATH, STYLESHEET_PATH, UI_ROOT } from "../paths";
 import { govukTemplates } from "./govuk-templates";
 import layout from "./templates/layout.njk";
+import overrides from "./templates/overrides.njk";
 import start from "./templates/start.njk";
 
 const SERVICE_NAME = "CRI Journey Builder";
@@ -11,6 +12,7 @@ const SERVICE_NAME = "CRI Journey Builder";
 const templates: Record<string, string> = {
     ...govukTemplates,
     "layout.njk": layout,
+    "overrides.njk": overrides,
     "start.njk": start,
 };
 
@@ -40,5 +42,6 @@ nunjucksEnvironment.addGlobal("stylesheetPath", STYLESHEET_PATH);
 nunjucksEnvironment.addGlobal("faviconPath", FAVICON_PATH);
 nunjucksEnvironment.addGlobal("uiRoot", UI_ROOT);
 nunjucksEnvironment.addGlobal("startPath", START_PATH);
+nunjucksEnvironment.addGlobal("overridesPath", OVERRIDES_PATH);
 
 export const configureNunjucksViews = (app: Express): void => nunjucksEnvironment.express(app);

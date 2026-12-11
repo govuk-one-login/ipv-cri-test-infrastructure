@@ -1,5 +1,5 @@
 import { InvokeCommand, InvokeCommandOutput, LambdaClient } from "@aws-sdk/client-lambda";
-import { DEFAULT_SHARED_CLAIMS } from "../../../../utils/src/constants";
+import type { ClaimsSetOverrides } from "../../../start/src/types/claims-set-overrides";
 import { logger } from "../util/logger";
 
 const lambdaClient = new LambdaClient({
@@ -15,15 +15,13 @@ export type StartFunctionResponse = {
 
 export class StartFunctionError extends Error {}
 
-export const invokeStartFunction = async (clientId: string): Promise<StartFunctionResponse> => {
+export const invokeStartFunction = async (claimsSetOverrides: ClaimsSetOverrides): Promise<StartFunctionResponse> => {
     const functionName = process.env.START_FUNCTION_NAME;
     if (!functionName) {
         throw new StartFunctionError("START_FUNCTION_NAME is not configured");
     }
 
-    const claimsSetOverrides = { client_id: clientId, shared_claims: DEFAULT_SHARED_CLAIMS };
-
-    logger.info("Invoking function", { functionName, clientId });
+    logger.info("Invoking function", { functionName, clientId: claimsSetOverrides.client_id });
     const startedAt = Date.now();
 
     let result: InvokeCommandOutput;

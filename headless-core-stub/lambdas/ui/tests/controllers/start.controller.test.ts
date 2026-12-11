@@ -2,7 +2,7 @@ import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
 import { DEFAULT_CLIENT_ID } from "../../../../utils/src/constants";
 import { createApp } from "../../src/app";
-import { validateForm } from "../../src/controllers/start.controller";
+import { validateStartForm } from "../../src/controllers/start.controller";
 import { START_PATH, UI_ROOT } from "../../src/paths";
 import { configureEnvironment, CRI_FRONTEND_URL } from "../helpers/app";
 import {
@@ -27,27 +27,27 @@ const submitForm = (form: Record<string, string>) => request(createApp()).post(S
 
 describe("validateForm", () => {
     it("accepts the deployed CRI front end", () => {
-        expect(validateForm(validForm)).toEqual({
+        expect(validateStartForm(validForm)).toEqual({
             values: { clientId: DEFAULT_CLIENT_ID, authoriseBaseUrl: CRI_FRONTEND_URL },
             authoriseBase: new URL(CRI_FRONTEND_URL),
         });
     });
 
     it("accepts a localhost front end", () => {
-        expect(validateForm({ ...validForm, authorise_base_url: "http://localhost:4501" })).toMatchObject({
+        expect(validateStartForm({ ...validForm, authorise_base_url: "http://localhost:4501" })).toMatchObject({
             authoriseBase: new URL("http://localhost:4501"),
         });
     });
 
     it("requires a client id", () => {
-        expect(validateForm({ ...validForm, client_id: "  " })).toMatchObject({
+        expect(validateStartForm({ ...validForm, client_id: "  " })).toMatchObject({
             values: { clientId: "" },
             errors: { clientId: "Enter an OAuth Client ID" },
         });
     });
 
     it("requires a front end url", () => {
-        expect(validateForm({ ...validForm, authorise_base_url: "" })).toMatchObject({
+        expect(validateStartForm({ ...validForm, authorise_base_url: "" })).toMatchObject({
             errors: { authoriseBaseUrl: "Enter the CRI front URL" },
         });
     });
