@@ -20,7 +20,7 @@ jobs:
     steps:
       - name: Pull repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        
+
       - name: Install Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -28,8 +28,7 @@ jobs:
           cache-dependency-path: ./package-lock.json
           registry-url: "https://npm.pkg.github.com"
           scope: "@govuk-one-login"
-          always-auth: true
-  
+
       - name: Clear SAM build cache
         shell: bash
         run: rm -rf .aws-sam/cache
@@ -39,6 +38,7 @@ jobs:
         uses: govuk-one-login/github-actions/sam/build-application@b5f4f92a0692bf297b08c43745e545e45631f0ee
         with:
           template: infrastructure/template.yaml
+          cache-name: test-resources-${{ github.sha }} # the default cache key only hashes the template
 
   publish:
     needs: build
