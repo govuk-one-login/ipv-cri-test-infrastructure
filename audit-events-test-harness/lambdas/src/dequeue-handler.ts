@@ -17,14 +17,23 @@ export class DequeueLambdaHandler implements LambdaInterface {
         const batchItemFailures: SQSBatchItemFailure[] = [];
 
         for (const { body, messageId } of event.Records) {
-            const { sessionId, eventName, timestamp } = this.getEventData(body);
+            let eventData: ReturnType<typeof this.getEventData>;
+            try {
+                eventData = this.getEventData(body);
+            } catch (error) {
+                batchItemFailures.push({ itemIdentifier: messageId });
+                logger.error({ message: "Error reading event", messageId, error });
+                continue;
+            }
+
+            const { partitionKey, sessionId, eventName, timestamp } = eventData;
             const nowInSeconds = Math.floor(Date.now() / 1000);
             const ttl = nowInSeconds + 360;
 
             const putItemCommand: PutItemCommand = new PutItemCommand({
                 TableName: tableName,
                 Item: {
-                    partitionKey: { S: `SESSION#${sessionId}` },
+                    partitionKey: { S: partitionKey },
                     sortKey: { S: `TXMA#${eventName}#${timestamp}#${messageId}` },
                     event: { S: body },
                     expiryDate: { N: ttl.toString() },
@@ -33,7 +42,13 @@ export class DequeueLambdaHandler implements LambdaInterface {
 
             try {
                 await dbClient.send(putItemCommand);
-                logger.info({ message: "Event successfully saved to table", tableName, sessionId, eventName });
+                logger.info({
+                    message: "Event successfully saved to table",
+                    tableName,
+                    partitionKey,
+                    sessionId,
+                    eventName,
+                });
             } catch (error) {
                 batchItemFailures.push({ itemIdentifier: messageId });
                 logger.error({ message: `Error writing events to DB table ${tableName}`, error });
@@ -56,9 +71,17 @@ export class DequeueLambdaHandler implements LambdaInterface {
 
     getEventData(eventBody: string) {
         const body = JSON.parse(eventBody);
+        const sessionId: string | undefined = body.user?.session_id;
+        const componentId: string | undefined = body.component_id;
+
+        if (!sessionId && !componentId) {
+            throw new Error("Event has neither user.session_id nor component_id");
+        }
+
         return {
+            partitionKey: sessionId ? `SESSION#${sessionId}` : `COMPONENT#${componentId}`,
             eventName: body.event_name,
-            sessionId: body.user.session_id,
+            sessionId,
             timestamp: body.timestamp,
         };
     }
