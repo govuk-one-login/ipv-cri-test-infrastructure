@@ -1,4 +1,4 @@
-import { DEFAULT_SHARED_CLAIMS } from "../../../../utils/src/constants";
+import { DEFAULT_CLIENT_ID, DEFAULT_SHARED_CLAIMS } from "../../../../utils/src/constants";
 import { errorModel } from "./error-model";
 
 export const START_TEMPLATE = "start.njk";
@@ -15,6 +15,15 @@ const FIELD_IDS: Record<string, string> = {
     authoriseBaseUrl: "authorise_base_url",
 };
 
+const CLIENT_ID_OPTIONS = [
+    { value: DEFAULT_CLIENT_ID, text: "IPV CORE STUB AWS HEADLESS" },
+    { value: "ipv-core-stub-aws-build", text: "IPV CORE STUB (THIRD PARTY STUB)" },
+    { value: "ipv-core-stub-aws-build_3rdparty", text: "IPV CORE STUB (THIRD PARTY PROD)" },
+];
+
+const clientIdItems = (selectedClientId: string) =>
+    CLIENT_ID_OPTIONS.map((option) => ({ ...option, selected: option.value === selectedClientId }));
+
 const namePart = (type: string): string =>
     DEFAULT_SHARED_CLAIMS.name?.[0]?.nameParts?.find((part) => part.type === type)?.value ?? "";
 
@@ -26,6 +35,7 @@ const name = {
 export const startModel = ({ values, errors = {} }: { values: StartFormValues; errors?: FieldErrors }) => ({
     title: "Start a journey",
     values,
+    clientIdItems: clientIdItems(values.clientId),
     name,
     ...errorModel(errors, FIELD_IDS),
 });

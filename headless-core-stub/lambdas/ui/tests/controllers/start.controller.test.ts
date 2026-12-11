@@ -129,7 +129,6 @@ describe("POST /ui/start", () => {
     it("escapes user input", async () => {
         const response = await submitForm({
             ...validForm,
-            client_id: '"><script>alert(1)</script>',
             authorise_base_url: "https://evil.example.com",
         });
 
