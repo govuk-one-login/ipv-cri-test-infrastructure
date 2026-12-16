@@ -1,0 +1,49 @@
+plugin: rest
+
+resources:
+    - method: GET
+      path: /authorization
+      response:
+          template: true
+          statusCode: 200
+          content: |
+              {
+                "authorizationCode": {
+                  "value": "good-code-${random.uuid()}"
+                },
+                "state": "mock-state",
+                "redirect_uri": "http://localhost:8080/callback"
+              }
+
+    - method: POST
+      path: /token
+      requestBody:
+          operator: Matches
+          value: "(^|.*&)code=good-code-[0-9]+(&.*|$)"
+      contentType: application/json
+      response:
+          statusCode: 200
+          content: '{"access_token": "mock-access-token"}'
+
+    - method: POST
+      path: /token
+      contentType: application/json
+      response:
+          statusCode: 401
+          content: '{"message": "Unauthorized"}'
+
+    - method: POST
+      path: /credential/issue
+      requestHeaders:
+          Authorization: "Bearer mock-access-token"
+      contentType: application/jwt
+      response:
+          statusCode: 200
+          file: credential.jwt
+
+    - method: POST
+      path: /credential/issue
+      contentType: application/json
+      response:
+          statusCode: 401
+          content: '{"message": "Unauthorized"}'

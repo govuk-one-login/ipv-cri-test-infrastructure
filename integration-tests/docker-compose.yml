@@ -1,0 +1,10 @@
+name: ipv-cri-test-infrastructure
+
+services:
+    imposter:
+        container_name: api-mock
+        image: outofcoffee/imposter:4.7.0
+        volumes:
+            - "./imposter:/opt/imposter/config"
+        ports:
+            - "8080:8080"
