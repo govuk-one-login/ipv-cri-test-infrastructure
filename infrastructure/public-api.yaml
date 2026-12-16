@@ -207,8 +207,7 @@ paths:
                     default:
                         statusCode: "200"
                         responseTemplates:
-                            application/json: "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1cm46ZmRjOmdvdi51azoyMDIyOjAyMjNhZjQ4LWM1MWYtNDJhNC05ZjU0LWUyYWI2ODA4MDkzMCIsIm5iZiI6MTc5NjgyNDcyMSwiaXNzIjoiaHR0cHM6Ly9yZXZpZXctaGMuc3RhZ2luZy5hY2NvdW50Lmdvdi51ayIsInZjIjp7ImV2aWRlbmNlIjpbeyJ0eXBlIjoiSWRlbnRpdHlDaGVjayIsInN0cmVuZ3RoU2NvcmUiOjIsInZhbGlkaXR5U2NvcmUiOjIsImNoZWNrRGV0YWlscyI6W3siY2hlY2tNZXRob2QiOiJkYXRhIn1dLCJ0eG4iOiJtb2NrX3R4bl9oZWFkZXIifV0sImNyZWRlbnRpYWxTdWJqZWN0Ijp7InNvY2lhbFNlY3VyaXR5UmVjb3JkIjpbeyJwZXJzb25hbE51bWJlciI6IkFBMTIzNDU2QyJ9XSwiYmlydGhEYXRlIjpbeyJ2YWx1ZSI6IjE5NjUtMDctMDgifV0sIm5hbWUiOlt7Im5hbWVQYXJ0cyI6W3sidHlwZSI6IkdpdmVuTmFtZSIsInZhbHVlIjoiS0VOTkVUSCJ9LHsidHlwZSI6IkZhbWlseU5hbWUiLCJ2YWx1ZSI6IkRFQ0VSUVVFSVJBIn1dfV19LCJ0eXBlIjpbIlZlcmlmaWFibGVDcmVkZW50aWFsIiwiSWRlbnRpdHlDaGVja0NyZWRlbnRpYWwiXSwiQGNvbnRleHQiOlsiaHR0cHM6Ly93d3cudzMub3JnLzIwMTgvY3JlZGVudGlhbHMvdjEiLCJodHRwczovL3ZvY2FiLmxvbmRvbi5jbG91ZGFwcHMuZGlnaXRhbC9jb250ZXh0cy9pZGVudGl0eS12MS5qc29ubGQiXX0sImp0aSI6InVybjp1dWlkOmU2YjNkNGFhLTk0ZWUtNDEzNS05OGU2LTcxZDc1ZDMzYjk4NCJ9.mock-signature"
-
+                            application/json: integration-tests/imposter/credential.jwt
     /ui:
         get:
             description: UI for starting a CRI journey against the headless core stub
