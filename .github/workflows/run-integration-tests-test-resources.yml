@@ -62,9 +62,10 @@ jobs:
                   STACK_NAME: ${{ inputs.stack-name }}
                   COMMON_STACK_NAME: ${{ fromJson(inputs.stack-outputs).CommonStackName }}
                   INFRA_STACK_NAME: ${{ fromJson(inputs.stack-outputs).TxmaStackName }}
-                  IMPOSTER_URL: http://localhost:8080
+                  IMPOSTER_URL: http://127.0.0.1:8080
               run: npm run test:integration
 
             - name: Stop Docker
               if: ${{ always() }}
+              working-directory: integration-tests
               run: docker compose down
