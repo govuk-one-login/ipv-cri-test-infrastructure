@@ -143,7 +143,7 @@ paths:
             statusCode: 200
             responseTemplates:
               application/json: |
-                $input.json('$.Items')           
+                $input.json('$.Items')
   /start:
     post:
       security:
@@ -177,175 +177,208 @@ paths:
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
 
-  /ui:
-    get:
-      description: UI for starting a CRI journey against the headless core stub
-      responses:
-        200:
-          description: OK
-          content:
-            text/html:
-              schema:
-                type: string
-        403:
-          description: Source IP is not in UiAllowedSourceIps
-        502:
-          description: Downstream lambda failure
-      x-amazon-apigateway-integration:
-        httpMethod: "POST"
-        uri:
-          Fn::Sub: arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UiFunction.Arn}:live/invocations
-        responses:
-          default:
-            statusCode: "200"
-        passthroughBehavior: "when_no_match"
-        contentHandling: "CONVERT_TO_TEXT"
-        type: "aws_proxy"
-  /ui/{proxy+}:
-    x-amazon-apigateway-any-method:
-      summary: Form submission and static assets for the headless core stub UI
-      parameters:
-        - name: proxy
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: OK
-        302:
-          description: Redirect into the CRI authorise endpoint
-        400:
-          description: The submitted form failed validation
-      x-amazon-apigateway-integration:
-        httpMethod: "POST"
-        uri:
-          Fn::Sub: arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UiFunction.Arn}:live/invocations
-        responses:
-          default:
-            statusCode: "200"
-        passthroughBehavior: "when_no_match"
-        contentHandling: "CONVERT_TO_TEXT"
-        type: "aws_proxy"
+    /token:
+        post:
+            description: Mock token endpoint for integration testing
+            responses:
+                200:
+                    description: OK
+            x-amazon-apigateway-integration:
+                type: mock
+                requestTemplates:
+                    application/x-www-form-urlencoded: '{"statusCode": 200}'
+                responses:
+                    default:
+                        statusCode: "200"
+                        responseTemplates:
+                            application/json: '{"access_token": "mock-access-token"}'
+
+    /credential/issue:
+        post:
+            description: Mock credential issue endpoint for integration testing
+            responses:
+                200:
+                    description: OK
+            x-amazon-apigateway-integration:
+                type: mock
+                requestTemplates:
+                    application/json: '{"statusCode": 200}'
+                responses:
+                    default:
+                        statusCode: "200"
+                        responseTemplates:
+                            application/json: integration-tests/imposter/credential.jwt
+    /ui:
+        get:
+            description: UI for starting a CRI journey against the headless core stub
+            responses:
+                200:
+                    description: OK
+                    content:
+                        text/html:
+                            schema:
+                                type: string
+                403:
+                    description: Source IP is not in UiAllowedSourceIps
+                502:
+                    description: Downstream lambda failure
+            x-amazon-apigateway-integration:
+                httpMethod: "POST"
+                uri:
+                    Fn::Sub: arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UiFunction.Arn}:live/invocations
+                responses:
+                    default:
+                        statusCode: "200"
+                passthroughBehavior: "when_no_match"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws_proxy"
+    /ui/{proxy+}:
+        x-amazon-apigateway-any-method:
+            summary: Form submission and static assets for the headless core stub UI
+            parameters:
+                - name: proxy
+                  in: path
+                  required: true
+                  schema:
+                      type: string
+            responses:
+                200:
+                    description: OK
+                302:
+                    description: Redirect into the CRI authorise endpoint
+                400:
+                    description: The submitted form failed validation
+            x-amazon-apigateway-integration:
+                httpMethod: "POST"
+                uri:
+                    Fn::Sub: arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${UiFunction.Arn}:live/invocations
+                responses:
+                    default:
+                        statusCode: "200"
+                passthroughBehavior: "when_no_match"
+                contentHandling: "CONVERT_TO_TEXT"
+                type: "aws_proxy"
 
 x-amazon-apigateway-request-validators:
-  Validate both:
-    validateRequestBody: true
-    validateRequestParameters: true
+    Validate both:
+        validateRequestBody: true
+        validateRequestParameters: true
 
 components:
-  securitySchemes:
-    sigv4Reference:
-      type: apiKey
-      name: Authorization
-      in: header
-      x-amazon-apigateway-authtype: awsSigv4
-  schemas:
-    JWTClaimsSetOverrides:
-      type: "object"
-      properties:
-        iss:
-          type: "string"
-          format: "uri"
-          description: "An identifier of the issuer of the JWT"
-          example: "https://localhost/callback"
-        sub:
-          type: "string"
-          format: "uri"
-          description: "The user's subject identifier"
-          example: "urn:fdc:gov.uk:a9fb8e38-0458-4dc0-8bec-2662709cb240"
-        aud:
-          type: "string"
-          format: "uri"
-          description: "An identifier of the recipient of the JWT, ie the credential issuer/collector server"
-          example: "https://review-a.dev.account.gov.uk"
-        iat:
-          type: "number"
-          description: "Issued at (seconds)"
-          example: "1742384945"
-        exp:
-          type: "number"
-          description: "Expiration (seconds)"
-          example: "1742384945"
-        nbf:
-          type: "number"
-          description: "Not before (seconds)"
-          example: "1742384945"
-        response_type:
-          type: "string"
-          example: "code"
-        client_id:
-          type: "string"
-          description: "The OAuth client identifier"
-          example: "ipv-core-stub-aws-headless"
-        redirect_uri:
-          type: "string"
-          format: "uri"
-          description: "The OAuth client redirect uri, where the user will be redirected in the authorization response"
-          example: "https://localhost/callback"
-        state:
-          type: "string"
-          description: A state value containing base64 encoded payload of information
-          example: "b72b0ac6-4038-44e1-904c-f1e07832f266"
-        govuk_signin_journey_id:
-          type: "string"
-          description: "a non-empty string value used to correlate sessions across IPV and credential issuers"
-          example: "d6e00a9b-d66a-4572-b331-318edf307eca"
-        shared_claims:
-          type: "object"
-          description: "User information for credential issuing"
-        evidence_requested:
-          type: "object"
-          description: "Configure the checks being requested to a Credential Issuer"
-        context:
-          type: "string"
-          description: "Configure the information collected from a user by Credential Collector"
-          example: "international_user"
-    StartResponse:
-      required:
-        - "client_id"
-        - "request"
-      type: "object"
-      properties:
-        client_id:
-          type: "string"
-          minLength: 1
-          example: "ipv-core-stub-aws-headless"
-        request:
-          type: "string"
-    JsonWebKeySet:
-      type: object
-      required: [keys]
-      properties:
-        keys:
-          type: array
-          items:
-            type: object
-            required: [kty, use, alg, kid, crv, x, y]
+    securitySchemes:
+        sigv4Reference:
+            type: apiKey
+            name: Authorization
+            in: header
+            x-amazon-apigateway-authtype: awsSigv4
+    schemas:
+        JWTClaimsSetOverrides:
+            type: "object"
             properties:
-              kty:
-                type: string
-                description: >-
-                  The `kty` (key type) parameter identifies the cryptographic algorithm family used with the
-                  key, such as `RSA or `EC`
-              use:
-                type: string
-              alg:
-                type: string
-                description: >-
-                  The `alg` (algorithm) parameter identifies the algorithm intended for use with the key.
-              kid:
-                type: string
-                description: >-
-                  The `kid` (key ID) parameter is used to match a specific key. This is used, for instance,
-                  to choose among a set of keys within a JWK Set during key rollover.  The structure of the
-                  `kid` value is unspecified.
-              crv:
-                type: string
-                description: Curve (for EC keys)
-              x:
-                type: string
-                description: X coordinate (for EC keys)
-              y:
-                type: string
-                description: Y coordinate (for EC keys)
+                iss:
+                    type: "string"
+                    format: "uri"
+                    description: "An identifier of the issuer of the JWT"
+                    example: "https://localhost/callback"
+                sub:
+                    type: "string"
+                    format: "uri"
+                    description: "The user's subject identifier"
+                    example: "urn:fdc:gov.uk:a9fb8e38-0458-4dc0-8bec-2662709cb240"
+                aud:
+                    type: "string"
+                    format: "uri"
+                    description: "An identifier of the recipient of the JWT, ie the credential issuer/collector server"
+                    example: "https://review-a.dev.account.gov.uk"
+                iat:
+                    type: "number"
+                    description: "Issued at (seconds)"
+                    example: "1742384945"
+                exp:
+                    type: "number"
+                    description: "Expiration (seconds)"
+                    example: "1742384945"
+                nbf:
+                    type: "number"
+                    description: "Not before (seconds)"
+                    example: "1742384945"
+                response_type:
+                    type: "string"
+                    example: "code"
+                client_id:
+                    type: "string"
+                    description: "The OAuth client identifier"
+                    example: "ipv-core-stub-aws-headless"
+                redirect_uri:
+                    type: "string"
+                    format: "uri"
+                    description:
+                        "The OAuth client redirect uri, where the user will be redirected in the authorization response"
+                    example: "https://localhost/callback"
+                state:
+                    type: "string"
+                    description: A state value containing base64 encoded payload of information
+                    example: "b72b0ac6-4038-44e1-904c-f1e07832f266"
+                govuk_signin_journey_id:
+                    type: "string"
+                    description: "a non-empty string value used to correlate sessions across IPV and credential issuers"
+                    example: "d6e00a9b-d66a-4572-b331-318edf307eca"
+                shared_claims:
+                    type: "object"
+                    description: "User information for credential issuing"
+                evidence_requested:
+                    type: "object"
+                    description: "Configure the checks being requested to a Credential Issuer"
+                context:
+                    type: "string"
+                    description: "Configure the information collected from a user by Credential Collector"
+                    example: "international_user"
+        StartResponse:
+            required:
+                - "client_id"
+                - "request"
+            type: "object"
+            properties:
+                client_id:
+                    type: "string"
+                    minLength: 1
+                    example: "ipv-core-stub-aws-headless"
+                request:
+                    type: "string"
+        JsonWebKeySet:
+            type: object
+            required: [keys]
+            properties:
+                keys:
+                    type: array
+                    items:
+                        type: object
+                        required: [kty, use, alg, kid, crv, x, y]
+                        properties:
+                            kty:
+                                type: string
+                                description: >-
+                                    The `kty` (key type) parameter identifies the cryptographic algorithm family used
+                                    with the key, such as `RSA or `EC`
+                            use:
+                                type: string
+                            alg:
+                                type: string
+                                description: >-
+                                    The `alg` (algorithm) parameter identifies the algorithm intended for use with the
+                                    key.
+                            kid:
+                                type: string
+                                description: >-
+                                    The `kid` (key ID) parameter is used to match a specific key. This is used, for
+                                    instance, to choose among a set of keys within a JWK Set during key rollover.  The
+                                    structure of the `kid` value is unspecified.
+                            crv:
+                                type: string
+                                description: Curve (for EC keys)
+                            x:
+                                type: string
+                                description: X coordinate (for EC keys)
+                            y:
+                                type: string
+                                description: Y coordinate (for EC keys)
