@@ -81,7 +81,7 @@ paths:
   /events:
     get:
       security:
-        - sigv4Reference: [ ]
+        - sigv4Reference: []
       description: Retrieve events from DynamoDB events table. Used for testing purposes only.
       parameters:
         - name: partitionKey
@@ -143,11 +143,11 @@ paths:
             statusCode: 200
             responseTemplates:
               application/json: |
-                $input.json('$.Items')           
+                $input.json('$.Items')
   /start:
     post:
       security:
-        - sigv4Reference: [ ]
+        - sigv4Reference: []
       description: Headless core stub start. Used for testing purposes only.
       requestBody:
         content:
