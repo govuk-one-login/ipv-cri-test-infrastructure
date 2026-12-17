@@ -1,61 +1,71 @@
 name: Integration tests for test resources
 
 on:
-  workflow_call:
-    inputs:
-      aws-region: { required: false, type: string }
-      stack-name: { required: true, type: string }
-      stack-outputs: { required: true, type: string }
-    secrets:
-      npm-token: { required: true }
+    workflow_call:
+        inputs:
+            aws-region: { required: false, type: string }
+            stack-name: { required: true, type: string }
+            stack-outputs: { required: true, type: string }
+        secrets:
+            npm-token: { required: true }
 
 concurrency:
-  group: integration-tests-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+    group: integration-tests-${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+    cancel-in-progress: true
 
 permissions:
-  id-token: write
-  contents: read
-  packages: read
+    id-token: write
+    contents: read
+    packages: read
 
 jobs:
-  run-tests:
-    name: Integration
-    timeout-minutes: 15
-    runs-on: ubuntu-latest
-    environment:
-      name: test-resources-dev
-    steps:
-      - name: Pull repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    run-tests:
+        name: Integration
+        timeout-minutes: 15
+        runs-on: ubuntu-latest
+        environment:
+            name: test-resources-dev
+        steps:
+            - name: Pull repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          cache: npm
-          cache-dependency-path: ./package-lock.json
-          registry-url: "https://npm.pkg.github.com"
-          scope: "@govuk-one-login"
-          always-auth: true
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.npm-token }}
+            - name: Install Node
+              uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  cache: npm
+                  cache-dependency-path: ./package-lock.json
+                  registry-url: "https://npm.pkg.github.com"
+                  scope: "@govuk-one-login"
+                  always-auth: true
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.npm-token }}
 
-      - name: Install dependencies
-        run: npm ci
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.npm-token }}
+            - name: Install dependencies
+              run: npm ci
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.npm-token }}
 
-      - name: Assume AWS Role
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
-        with:
-          role-to-assume: ${{ vars.DEPLOYMENT_ROLE_ARN }}
-          aws-region: eu-west-2
+            - name: Start Imposter
+              working-directory: integration-tests
+              run: docker compose up -d
 
-      - name: Run tests
-        env:
-          ENVIRONMENT: dev
-          AWS_REGION: ${{ inputs.aws-region }}
-          STACK_NAME: ${{ inputs.stack-name }}
-          COMMON_STACK_NAME: ${{ fromJson(inputs.stack-outputs).CommonStackName }}
-          INFRA_STACK_NAME: ${{ fromJson(inputs.stack-outputs).TxmaStackName }}
-        run: npm run test:integration
+            - name: Assume AWS Role
+              uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+              with:
+                  role-to-assume: ${{ vars.DEPLOYMENT_ROLE_ARN }}
+                  aws-region: eu-west-2
+
+            - name: Run tests
+              env:
+                  ENVIRONMENT: dev
+                  AWS_REGION: ${{ inputs.aws-region }}
+                  STACK_NAME: ${{ inputs.stack-name }}
+                  COMMON_STACK_NAME: ${{ fromJson(inputs.stack-outputs).CommonStackName }}
+                  INFRA_STACK_NAME: ${{ fromJson(inputs.stack-outputs).TxmaStackName }}
+                  IMPOSTER_URL: http://127.0.0.1:8080
+              run: npm run test:integration
+
+            - name: Stop Docker
+              if: ${{ always() }}
+              working-directory: integration-tests
+              run: docker compose down
