@@ -7,3 +7,8 @@ indent_style = space
 indent_size = 4
 insert_final_newline = true
 trim_trailing_whitespace = true
+
+[*.{yml,yaml}]
+indent_size = 2
+ij_yaml_spaces_within_brackets = false
+ij_yaml_spaces_within_braces = false

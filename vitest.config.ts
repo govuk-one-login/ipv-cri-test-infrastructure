@@ -6,6 +6,7 @@ export default defineConfig({
             "audit-events-test-harness/lambdas/vitest.config.ts",
             "headless-core-stub/lambdas/*/vitest.config.ts",
             "headless-core-stub/utils/vitest.config.ts",
+            "infrastructure/vitest.config.ts",
         ],
     },
 });
