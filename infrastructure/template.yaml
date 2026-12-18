@@ -108,6 +108,8 @@ Mappings:
       staging: true
       integration: true
       production: true
+    di-ipv-cri-dl-api:
+      dev: true
 
   TestHarnessUrl:
     di-ipv-cri-check-hmrc-api:
@@ -145,6 +147,8 @@ Mappings:
     di-ipv-cri-ipr-api:
       dev: return.dev.account.gov.uk
       build: return.build.account.gov.uk
+    di-ipv-cri-dl-api:
+      dev: review-d.dev.account.gov.uk
 
   CriVpcMapping:
     di-ipv-cri-check-hmrc-api:
@@ -162,6 +166,8 @@ Mappings:
     di-ipv-cri-bav-api:
       pipeline: "di-devplatform-deploy"
     di-ipv-cri-ipr-api:
+      pipeline: "di-devplatform-deploy"
+    di-ipv-cri-dl-api:
       pipeline: "di-devplatform-deploy"
 
   AuditEventRelayAccounts:
