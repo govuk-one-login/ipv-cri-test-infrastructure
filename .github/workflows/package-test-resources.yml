@@ -2,6 +2,23 @@ name: Package test resources
 
 on:
   workflow_dispatch:
+    inputs:
+      cri:
+        description: CRI dev account to publish to
+        type: choice
+        default: ALL
+        options:
+          - ALL
+          - COMMON
+          - ADDRESS
+          - CHECK_HMRC
+          - EXPERIAN_KBV
+          - OPEN_BANKING
+          - CIC
+          - F2F
+          - BAV
+          - IPVR
+          - DRIVING_LICENCE
   push:
     branches: [main]
 
@@ -20,7 +37,7 @@ jobs:
     steps:
       - name: Pull repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        
+
       - name: Install Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -29,7 +46,7 @@ jobs:
           registry-url: "https://npm.pkg.github.com"
           scope: "@govuk-one-login"
           always-auth: true
-  
+
       - name: Clear SAM build cache
         shell: bash
         run: rm -rf .aws-sam/cache
@@ -57,10 +74,10 @@ jobs:
         environment: [dev, build]
         cri: [COMMON, ADDRESS, CHECK_HMRC, EXPERIAN_KBV, OPEN_BANKING, CIC, F2F, BAV, IPVR, DRIVING_LICENCE]
         include:
-          - {cri: COMMON, name: "Common CRI"}
-          - {cri: ADDRESS, name: Address}
-          - {cri: CHECK_HMRC, name: "Check HMRC"}
-          - {cri: EXPERIAN_KBV, name: "Experian KBV"}
+          - { cri: COMMON, name: "Common CRI" }
+          - { cri: ADDRESS, name: "Address" }
+          - { cri: CHECK_HMRC, name: "Check HMRC" }
+          - { cri: EXPERIAN_KBV, name: "Experian KBV" }
           - { cri: OPEN_BANKING, name: "Open Banking" }
           - { cri: CIC, name: "Claimed Identity Collector" }
           - { cri: F2F, name: "Face to Face" }
@@ -71,7 +88,8 @@ jobs:
       - name: Check deployment enabled
         id: enabled
         if: ${{
-          (github.ref_name == 'main' || matrix.environment == 'dev') &&
+          (matrix.environment == 'dev' || (github.event_name == 'push' && github.ref_name == 'main')) &&
+          (github.event_name != 'workflow_dispatch' || inputs.cri == 'ALL' || inputs.cri == matrix.cri) &&
           vars[format('{0}_ENABLED', matrix.cri)] == 'true'
           }}
         shell: bash
