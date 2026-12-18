@@ -394,6 +394,7 @@ Resources:
         Variables:
           POWERTOOLS_SERVICE_NAME: HeadlessCoreStubUiFunction
           START_FUNCTION_NAME: !Ref StartFunction.Alias
+          CALLBACK_FUNCTION_NAME: !Ref CallbackFunction.Alias
           CRI_FRONTEND_URL: !Sub
             - https://${TEST_HARNESS_BASEURL}
             - TEST_HARNESS_BASEURL: !FindInMap [TestHarnessUrl, !Ref CriIdentifier, !Ref Environment]
@@ -401,7 +402,9 @@ Resources:
         - Statement:
             - Effect: Allow
               Action: lambda:InvokeFunction
-              Resource: !Ref StartFunction.Alias
+              Resource:
+                - !Ref StartFunction.Alias
+                - !Ref CallbackFunction.Alias
 
   UiFunctionLogGroup:
     Type: AWS::Logs::LogGroup
