@@ -112,6 +112,7 @@ describe("jwt-claims-set-service", () => {
                 aud: ssmParameters.audience,
                 redirect_uri: ssmParameters.redirectUri,
             });
+            expect(jwtClaimsSet).not.toHaveProperty("return_to_ui");
             expect(jwtClaimsSet.iat && jwtClaimsSet.iat >= before && jwtClaimsSet.iat <= after);
             expect(jwtClaimsSet.nbf && jwtClaimsSet.nbf <= after);
             expect(jwtClaimsSet.exp && jwtClaimsSet.exp >= after);
@@ -143,6 +144,25 @@ describe("jwt-claims-set-service", () => {
             expect(jwtClaimsSet.aud).toEqual("https://overridden");
             expect(jwtClaimsSet.iss).toEqual("https://overridden");
             expect(jwtClaimsSet.redirect_uri).toEqual("https://overridden/callback");
+        });
+
+        it("marks the state of a journey returning to the UI without adding a claim", async () => {
+            const ssmParameters: Record<string, string> = {
+                audience: "https://localhost",
+                issuer: "https://localhost",
+                redirectUri: "https://localhost/callback",
+            };
+
+            const overrides: ClaimsSetOverrides = { client_id: "ipv-core-stub-aws-headless", return_to_ui: true };
+
+            const jwtClaimsSet = await generateJwtClaimsSet(overrides, ssmParameters);
+
+            expect(JSON.parse(base64Decode(jwtClaimsSet.state))).toEqual({
+                aud: ssmParameters.audience,
+                redirect_uri: ssmParameters.redirectUri,
+                return_to_ui: true,
+            });
+            expect(jwtClaimsSet).not.toHaveProperty("return_to_ui");
         });
     });
 

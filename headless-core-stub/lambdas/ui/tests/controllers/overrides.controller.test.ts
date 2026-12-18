@@ -124,6 +124,7 @@ describe("POST /ui/overrides", () => {
             client_id: DEFAULT_CLIENT_ID,
             shared_claims: sharedClaimsOverrides,
             context: "check_details",
+            return_to_ui: true,
         });
     });
 
@@ -191,6 +192,10 @@ describe("POST /ui/start", () => {
             .send({ client_id: DEFAULT_CLIENT_ID, authorise_base_url: CRI_FRONTEND_URL });
 
         const [invocation] = startFunctionInvocations();
-        expect(invocation.overrides).toEqual({ client_id: DEFAULT_CLIENT_ID, shared_claims: DEFAULT_SHARED_CLAIMS });
+        expect(invocation.overrides).toEqual({
+            client_id: DEFAULT_CLIENT_ID,
+            shared_claims: DEFAULT_SHARED_CLAIMS,
+            return_to_ui: true,
+        });
     });
 });

@@ -5,6 +5,7 @@ import { CallBackService } from "../src/services/callback-service";
 import * as KeyJwtHelper from "../src/services/private-key-jwt-helper";
 import { ClientConfiguration } from "../../../utils/src/services/client-configuration";
 import { DEFAULT_CLIENT_ID } from "../../../utils/src/constants";
+import { base64Encode } from "../../../utils/src/base64";
 import { vi, it, describe, expect, MockInstance, beforeEach, afterEach } from "vitest";
 
 vi.mock("../src/services/callback-service");
@@ -246,5 +247,58 @@ describe("callback-handler", () => {
 
         expect(response.statusCode).toBe(400);
         expect(JSON.parse(response.body).message).toBe("State param is not a valid JSON base64 encoded string");
+    });
+
+    describe("journeys returning to the UI", () => {
+        const returnToUiState = base64Encode(
+            JSON.stringify({ aud: audience, redirect_uri: redirectUri, return_to_ui: true }),
+        );
+
+        it("hands the code to the UI result page without exchanging it", async () => {
+            getParametersSpy = vi.spyOn(ClientConfiguration, "getConfig");
+            getTokenSpy = vi.spyOn(CallBackService.prototype, "invokeTokenEndpoint");
+
+            const response = await lambdaHandler(
+                {
+                    queryStringParameters: {
+                        code: authorizationCode,
+                        state: returnToUiState,
+                        client_id: "a-client-id",
+                    },
+                } as unknown as APIGatewayProxyEvent,
+                {} as Context,
+            );
+
+            expect(response.statusCode).toBe(302);
+            const location = new URL(
+                response.headers?.Location as string,
+                "https://test-resources.example.com/dev/callback",
+            );
+            expect(location.pathname).toBe("/dev/ui/result");
+            expect(Object.fromEntries(location.searchParams)).toEqual({
+                code: authorizationCode,
+                state: returnToUiState,
+                client_id: "a-client-id",
+            });
+            expect(getParametersSpy).not.toHaveBeenCalled();
+            expect(getTokenSpy).not.toHaveBeenCalled();
+        });
+
+        it("hands CRI errors to the UI result page", async () => {
+            const response = await lambdaHandler(
+                {
+                    queryStringParameters: { error: "access_denied", state: returnToUiState },
+                } as unknown as APIGatewayProxyEvent,
+                {} as Context,
+            );
+
+            expect(response.statusCode).toBe(302);
+            const location = new URL(
+                response.headers?.Location as string,
+                "https://test-resources.example.com/callback",
+            );
+            expect(location.pathname).toBe("/ui/result");
+            expect(location.searchParams.get("error")).toBe("access_denied");
+        });
     });
 });

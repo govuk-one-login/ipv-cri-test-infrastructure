@@ -15,4 +15,5 @@ export interface ClaimsSetOverrides {
     shared_claims?: PersonExtendedMatchingClass;
     evidence_requested?: EvidenceRequestedClass;
     context?: string;
+    return_to_ui?: boolean;
 }

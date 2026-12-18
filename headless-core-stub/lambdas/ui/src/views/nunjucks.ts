@@ -5,6 +5,7 @@ import { FAVICON_PATH, OVERRIDES_PATH, START_PATH, STYLESHEET_PATH, UI_ROOT } fr
 import { govukTemplates } from "./govuk-templates";
 import layout from "./templates/layout.njk";
 import overrides from "./templates/overrides.njk";
+import result from "./templates/result.njk";
 import start from "./templates/start.njk";
 
 const SERVICE_NAME = "CRI Journey Builder";
@@ -13,6 +14,7 @@ const templates: Record<string, string> = {
     ...govukTemplates,
     "layout.njk": layout,
     "overrides.njk": overrides,
+    "result.njk": result,
     "start.njk": start,
 };
 
