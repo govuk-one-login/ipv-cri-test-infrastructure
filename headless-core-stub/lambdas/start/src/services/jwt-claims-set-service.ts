@@ -30,7 +30,15 @@ export const generateJwtClaimsSet = async (overrides: ClaimsSetOverrides, ssmPar
     const audience = overrides.aud || ssmParameters["audience"];
     const issuer = overrides.iss || ssmParameters["issuer"];
     const redirectUri = overrides.redirect_uri || ssmParameters["redirectUri"];
-    const state = overrides.state || base64Encode(JSON.stringify({ aud: audience, redirect_uri: redirectUri }));
+    const state =
+        overrides.state ||
+        base64Encode(
+            JSON.stringify({
+                aud: audience,
+                redirect_uri: redirectUri,
+                ...(overrides.return_to_ui && { return_to_ui: true }),
+            }),
+        );
 
     const now = Date.now();
     return {
