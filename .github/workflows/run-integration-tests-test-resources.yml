@@ -47,7 +47,14 @@ jobs:
 
             - name: Start Imposter
               working-directory: integration-tests
-              run: docker compose up -d
+              run: |
+                docker compose up -d
+                curl --fail --silent --show-error \
+                  --retry 30 \
+                  --retry-all-errors \
+                  --retry-delay 2 \
+                  --max-time 5 \
+                  http://127.0.0.1:8080/system/status
 
             - name: Assume AWS Role
               uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
