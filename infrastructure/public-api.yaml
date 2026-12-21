@@ -177,6 +177,38 @@ paths:
         contentHandling: "CONVERT_TO_TEXT"
         type: "aws_proxy"
 
+  /token:
+    post:
+      description: Mock token endpoint for integration testing
+      responses:
+        200:
+          description: OK
+      x-amazon-apigateway-integration:
+        type: mock
+        requestTemplates:
+          application/x-www-form-urlencoded: '{"statusCode": 200}'
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: '{"access_token": "mock-access-token"}'
+
+  /credential/issue:
+    post:
+      description: Mock credential issue endpoint for integration testing
+      responses:
+        200:
+          description: OK
+      x-amazon-apigateway-integration:
+        type: mock
+        requestTemplates:
+          application/json: '{"statusCode": 200}'
+        responses:
+          default:
+            statusCode: "200"
+            responseTemplates:
+              application/json: integration-tests/imposter/credential.jwt
+
   /ui:
     get:
       description: UI for starting a CRI journey against the headless core stub
