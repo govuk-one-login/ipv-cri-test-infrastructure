@@ -1,0 +1,55 @@
+{% extends "layout.njk" %}
+
+{% from "components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "components/summary-list/macro.njk" import govukSummaryList %}
+
+{% block content %}
+    {% if errorList | length %}
+        {{ govukErrorSummary({ titleText: "There is a problem", errorList: errorList }) }}
+    {% endif %}
+
+    <h1 class="govuk-heading-l">{{ title }}</h1>
+
+    {% if summaryRows %}
+        <p class="govuk-body">
+            Decoded from the JWT the CRI returned
+        </p>
+
+        {{ govukSummaryList({ rows: summaryRows }) }}
+
+        {% for rows in evidence %}
+            <h2 class="govuk-heading-m">Evidence{% if evidence | length > 1 %} {{ loop.index }}{% endif %}</h2>
+            {{ govukSummaryList({ rows: rows }) }}
+        {% endfor %}
+
+        <h2 class="govuk-heading-m">Header</h2>
+        <pre class="govuk-body-s govuk-!-margin-bottom-6" style="overflow-x: auto"><code>{{ header }}</code></pre>
+
+        <h2 class="govuk-heading-m">Payload</h2>
+        <pre class="govuk-body-s govuk-!-margin-bottom-6" style="overflow-x: auto"><code>{{ payload }}</code></pre>
+    {% endif %}
+
+    {% if jwt %}
+        <h2 class="govuk-heading-m">JWT</h2>
+        <pre class="govuk-body-s" style="white-space: pre-wrap; word-break: break-all"><code
+            id="jwt">{{ jwt }}</code></pre>
+        <button type="button" class="govuk-button govuk-button--secondary" id="copy-jwt" hidden>Copy JWT</button>
+        <script>
+            const copyButton = document.getElementById("copy-jwt");
+            let resetLabel;
+            copyButton.hidden = !navigator.clipboard;
+            copyButton.addEventListener("click", async () => {
+                await navigator.clipboard.writeText(document.getElementById("jwt").textContent);
+                copyButton.textContent = "Copied";
+                clearTimeout(resetLabel);
+                resetLabel = setTimeout(() => {
+                    copyButton.textContent = "Copy JWT";
+                }, 2000);
+            });
+        </script>
+    {% endif %}
+
+    <p class="govuk-body">
+        <a href="{{ basePath }}{{ uiRoot }}" class="govuk-link">Start another journey</a>
+    </p>
+{% endblock %}

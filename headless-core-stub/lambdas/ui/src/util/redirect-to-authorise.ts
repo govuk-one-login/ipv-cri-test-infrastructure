@@ -13,7 +13,7 @@ export const redirectToAuthorise = async (
     }: { authoriseBase: URL; claimsSetOverrides: ClaimsSetOverrides; renderError: (message: string) => void },
 ): Promise<void> => {
     try {
-        const { client_id, request } = await invokeStartFunction(claimsSetOverrides);
+        const { client_id, request } = await invokeStartFunction({ ...claimsSetOverrides, return_to_ui: true });
         const authoriseUrl = buildAuthoriseUrl({ base: authoriseBase, clientId: client_id, request });
 
         logger.info("Starting journey", { clientId: client_id, authoriseOrigin: authoriseUrl.origin });

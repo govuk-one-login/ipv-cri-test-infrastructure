@@ -10,6 +10,7 @@ import { ClientConfiguration } from "../../../utils/src/services/client-configur
 import { base64Decode } from "../../../utils/src/base64";
 import { DEFAULT_CLIENT_ID } from "../../../utils/src/constants";
 import { formatAudience } from "../../../utils/src/audience-formatter";
+import { RESULT_PATH } from "../../ui/src/paths";
 
 const logger = new Logger({ serviceName: "CallBackService" });
 const callback = new CallBackService(logger);
@@ -20,13 +21,18 @@ export class CallbackLambdaHandler implements LambdaInterface {
             const authorizationCode = event.queryStringParameters?.code as string;
             logger.info({ message: "Received authorizationCode", authorizationCode });
 
+            const stateBase64String = event.queryStringParameters?.state as string;
+            const statePayload = this.extractFromState(stateBase64String);
+
+            if (statePayload.returnToUi) {
+                return this.redirectToResultPage(event);
+            }
+
             const clientId = (event.queryStringParameters?.client_id as string) || DEFAULT_CLIENT_ID;
             logger.info({ message: "Using client ID", clientId });
 
             const ssmParameters = await this.fetchSSMParameters(clientId);
 
-            const stateBase64String = event.queryStringParameters?.state as string;
-            const statePayload = this.extractFromState(stateBase64String);
             const audience = statePayload.audience || ssmParameters.audience;
             const redirectUri = statePayload.redirectUri || ssmParameters.redirectUri;
 
@@ -53,9 +59,17 @@ export class CallbackLambdaHandler implements LambdaInterface {
         }
     }
 
+    // the ui function will exchange the code so it can show the returned vc
+    private redirectToResultPage(event: APIGatewayProxyEvent): APIGatewayProxyResult {
+        const query = new URLSearchParams(event.queryStringParameters as Record<string, string>);
+        logger.info({ message: "Returning journey to the UI" });
+        return { statusCode: 302, headers: { Location: `.${RESULT_PATH}?${query}` }, body: "" };
+    }
+
     private extractFromState(state: string) {
         let audience;
         let redirectUri;
+        let returnToUi = false;
 
         if (state) {
             try {
@@ -64,12 +78,13 @@ export class CallbackLambdaHandler implements LambdaInterface {
 
                 audience = statePayload.aud;
                 redirectUri = statePayload.redirect_uri;
+                returnToUi = statePayload.return_to_ui === true;
             } catch {
                 throw new HeadlessCoreStubError("State param is not a valid JSON base64 encoded string", 400);
             }
         }
 
-        return { audience, redirectUri };
+        return { audience, redirectUri, returnToUi };
     }
 
     private async fetchSSMParameters(clientId: string) {
